@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>P5 portfolio - gatto alessandro</title>
+    <link href="https://db.onlinewebfonts.com/c/0f892d006a9de06a6af78558ae7caed8?family=Persona+5+Menu+Font+Prototype" rel="stylesheet">
+    
+    <style>
+        :root {
+            --p5-red: #d00000;
+            --p5-black: #000000;
+            --p5-white: #ffffff;
+        }
+
+        body, html {
+            margin: 0; padding: 0;
+            height: 100%; width: 100%;
+            background-color: var(--p5-black);
+            font-family: 'Persona 5 Menu Font Prototype', sans-serif;
+            overflow: hidden;
+        }
+
+        /* --- BACKGROUND MATRIX --- */
+        #bg-matrix {
+            position: fixed; top: 0; left: 0;
+            width: 100vw; height: 100vh;
+            z-index: 0; display: flex; justify-content: space-between;
+            pointer-events: none; opacity: 0.3;
+        }
+
+        .num-col {
+            display: flex; flex-direction: column;
+            color: var(--p5-red); line-height: 1; text-align: center;
+            animation: scrollVertical 10s linear infinite;
+        }
+
+        @keyframes scrollVertical {
+            0% { transform: translateY(-50%); }
+            100% { transform: translateY(0%); }
+        }
+
+        /* --- UI PRINCIPALE --- */
+        #ui-layer {
+            position: relative; z-index: 10;
+            width: 100%; height: 100%;
+            display: flex; justify-content: center; align-items: center;
+        }
+
+        .header-ui {
+            position: absolute; top: 30px; left: 0;
+            background: var(--p5-white); color: var(--p5-black);
+            padding: 15px 50px; transform: rotate(-4deg) skew(-15deg);
+            box-shadow: 10px 10px 0 var(--p5-red);
+        }
+
+        .menu-grid { display: flex; gap: 50px; }
+
+        .p5-card {
+            width: 220px; height: 320px;
+            background: var(--p5-white); border: 5px solid var(--p5-black);
+            cursor: pointer; transform: skew(-7deg);
+            display: flex; justify-content: center; align-items: center;
+            transition: all 0.3s cubic-bezier(0.23, 1, 0.32, 1);
+        }
+
+        .p5-card span { color: var(--p5-black); font-size: 2.5rem; transform: skew(7deg); }
+
+        .p5-card:hover {
+            background: var(--p5-red); transform: skew(-7deg) scale(1.1) translateY(-15px);
+            box-shadow: 20px 20px 0 var(--p5-white);
+        }
+        .p5-card:hover span { color: var(--p5-white); }
+
+        /* --- SUB PAGE "FINISHING TOUCH" --- */
+        #sub-page {
+            position: fixed; top: 0; left: 100%; width: 100%; height: 100%;
+            z-index: 100; display: flex; align-items: flex-end;
+            transition: left 0.6s cubic-bezier(0.8, 0, 0.2, 1);
+            background-color: var(--p5-black);
+        }
+        #sub-page.active { left: 0; }
+        
+        /* Immagine di Sfondo (Finishing Touch) */
+        #finish-img {
+            position: absolute; top: 0; left: 0;
+            width: 100%; height: 100%;
+            object-fit: cover; z-index: 101;
+            filter: brightness(0.8);
+        }
+
+        .page-content { 
+            position: relative; z-index: 102;
+            background: rgba(0,0,0,0.85); 
+            padding: 30px 50px; margin: 0 0 50px 50px;
+            transform: skew(-10deg); border-left: 10px solid var(--p5-red);
+            color: white; max-width: 500px;
+            box-shadow: 15px 15px 0 rgba(208, 0, 0, 0.3);
+        }
+        
+        .page-content h2 { font-size: 3.5rem; margin: 0; color: var(--p5-red); text-transform: uppercase; }
+        .page-content p { font-size: 1.4rem; margin: 10px 0; font-family: sans-serif; letter-spacing: 1px; }
+
+        .btn-back { 
+            background: var(--p5-white); color: var(--p5-black); 
+            border: none; padding: 10px 30px; font-size: 1.2rem;
+            cursor: pointer; transform: skew(5deg); transition: 0.2s;
+            font-family: inherit; margin-top: 15px;
+        }
+        .btn-back:hover { background: var(--p5-red); color: white; }
+
+    </style>
+</head>
+<body>
+
+    <div id="bg-matrix"></div>
+
+    <div id="ui-layer">
+        <div class="header-ui"><h1>PERSONA ROYAL</h1></div>
+        
+        <div class="menu-grid">
+            <div class="p5-card" onclick="goToPage('MISSION')"><span>MISSION</span></div>
+            <div class="p5-card" onclick="goToPage('ITEMS')"><span>ITEMS</span></div>
+            <div class="p5-card" onclick="goToPage('PERSONA')"><span>PERSONA</span></div>
+        </div>
+    </div>
+
+    <div id="sub-page">
+        <img id="finish-img" src="" alt="Finishing Touch">
+        <div class="page-content">
+            <h2 id="page-title">TITOLO</h2>
+            <p id="page-desc">Testo di dialogo...</p>
+            <button class="btn-back" onclick="goBack()">RITORNA</button>
+        </div>
+    </div>
+
+    <script>
+        // Mappatura dati Finishing Touch
+        const characterData = {
+            'MISSION': {
+                img: 'Ryuji_FinishingTouch.webp',
+                desc: 'Ryuji ha completato l\'attacco. "Basta chiacchiere, abbiamo vinto noi!"'
+            },
+            'ITEMS': {
+                img: 'Makoto_FinishingTouch.webp',
+                desc: 'La giustizia ha prevalso. Makoto ha analizzato ogni punto debole del nemico.'
+            },
+            'PERSONA': {
+                img: 'Joker_FinishingTouch.webp', //
+                desc: 'Lo spettacolo è finito. Joker richiama il potere del suo Persona.'
+            }
+        };
+
+        // Generatore Sfondo Matrix
+        const bgContainer = document.getElementById('bg-matrix');
+        const colCount = Math.floor(window.innerWidth / 50);
+        for(let i=0; i < colCount; i++) {
+            const col = document.createElement('div');
+            col.classList.add('num-col');
+            let content = "";
+            for(let j=0; j<40; j++) { content += Math.floor(Math.random() * 10) + "<br>"; }
+            col.innerHTML = content + content; 
+            col.style.animationDuration = (Math.random() * 5 + 5) + 's';
+            col.style.fontSize = (Math.random() * 2 + 1.5) + 'rem'; 
+            col.style.opacity = Math.random() * 0.4 + 0.1;
+            bgContainer.appendChild(col);
+        }
+
+        // Navigazione
+        function goToPage(id) {
+            const data = characterData[id];
+            document.getElementById('page-title').innerText = id;
+            document.getElementById('page-desc').innerText = data.desc;
+            document.getElementById('finish-img').src = data.img;
+            
+            document.getElementById('sub-page').classList.add('active');
+        }
+
+        function goBack() {
+            document.getElementById('sub-page').classList.remove('active');
+        }
+    </script>
+</body>
+</html>
